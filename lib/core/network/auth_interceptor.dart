@@ -13,13 +13,18 @@ class AuthInterceptor extends http.BaseClient {
 
     request.headers['Accept'] = 'application/json';
 
-    if (request.method != "GET") {
+    if (request is! http.MultipartRequest) {
+      // Forzar Content-Type con la capitalización exacta
       request.headers['Content-Type'] = 'application/json';
     }
 
+    print("TOKEN EN INTERCEPTOR => $token");
     if (token != null && token.isNotEmpty) {
       request.headers['Authorization'] = 'Bearer $token';
     }
+
+    print("REQUEST => ${request.method} ${request.url}");
+    print("HEADERS => ${request.headers}");
 
     return _client.send(request);
   }

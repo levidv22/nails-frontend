@@ -66,7 +66,7 @@ class _HomePageState extends State<HomePage>
 
   String _getRoleLabel() {
     if (role == "ADMIN") return "Administrador";
-    if (role == "CLIENTE" || role == "CLIENT") return "Cliente";
+    if (role == "CLIENT") return "Cliente";
     return "Usuario";
   }
 

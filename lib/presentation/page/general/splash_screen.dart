@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,9 +40,34 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    Timer(const Duration(seconds: 3), () {
-      Navigator.pushReplacementNamed(context, '/home');
-    });
+    checkSession();
+  }
+
+  Future<void> checkSession() async {
+    await Future.delayed(const Duration(seconds: 3));
+
+    final prefs = await SharedPreferences.getInstance();
+
+    final token = prefs.getString("accessToken");
+
+    if (!mounted) return;
+
+    // NO EXISTE TOKEN
+    if (token == null || token.isEmpty) {
+      Navigator.pushReplacementNamed(context, '/login');
+      return;
+    }
+
+    // TOKEN EXPIRADO
+    if (JwtDecoder.isExpired(token)) {
+      await prefs.clear();
+
+      Navigator.pushReplacementNamed(context, '/login');
+      return;
+    }
+
+    // SESIÓN VÁLIDA
+    Navigator.pushReplacementNamed(context, '/home');
   }
 
   @override

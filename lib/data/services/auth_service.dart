@@ -28,6 +28,7 @@ class AuthService {
 
       final auth = AuthResponse.fromJson(data);
       final token = auth.accessToken;
+      print("TOKEN RECIBIDO => $token");
 
       if (token.isEmpty) {
         throw Exception("Token no recibido del backend");
@@ -73,21 +74,27 @@ class AuthService {
 
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
+
     final token = prefs.getString("accessToken");
 
-    if (token == null) return;
+    try {
+      if (token != null && token.isNotEmpty) {
+        final url = Uri.parse("${ApiConstants.auth}/logout");
 
-    final url = Uri.parse("${ApiConstants.auth}/logout");
+        await client.post(
+          url,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        );
+      }
+    } catch (_) {
+      // ignorar errores del backend
+    }
 
-    await client.post(
-      url,
-      headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
-    );
-
-    await prefs.remove("accessToken");
-    await prefs.remove("role");
-    await prefs.remove("userId");
-    await prefs.remove("fullName");
+    // SIEMPRE limpiar sesión local
+    await prefs.clear();
   }
 
   Future<String?> getRole() async {

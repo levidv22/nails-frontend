@@ -4,6 +4,8 @@ import 'package:nailuxe/presentation/page/auth/register_page.dart';
 import 'package:nailuxe/presentation/page/disponibility/availability_checker_page.dart';
 import 'package:nailuxe/presentation/page/general/home_page.dart';
 import 'package:nailuxe/presentation/page/general/splash_screen.dart';
+import 'package:nailuxe/presentation/page/reservation/create_reservation_page.dart';
+import 'package:nailuxe/presentation/page/service/services_list_page.dart';
 
 class AppRouter {
   static const String splash = '/splash';
@@ -38,6 +40,10 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => const AvailabilityCheckerPage(),
         );
+      case services:
+        return MaterialPageRoute(builder: (_) => const ServicesListPage());
+      case createReservation:
+        return MaterialPageRoute(builder: (_) => const CreateReservationPage());
 
       default:
         return MaterialPageRoute(

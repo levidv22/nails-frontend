@@ -15,6 +15,10 @@ class ReservationService {
   ) async {
     final response = await _client.post(
       Uri.parse(baseUrl),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode(reservation.toJson()),
     );
 
