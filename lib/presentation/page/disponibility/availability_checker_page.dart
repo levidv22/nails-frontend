@@ -69,8 +69,7 @@ class _AvailabilityCheckerPageState extends State<AvailabilityCheckerPage> {
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Color(0xFF1A1A1A),
-            ),
-            dialogBackgroundColor: Colors.white,
+            ), dialogTheme: DialogThemeData(backgroundColor: Colors.white),
           ),
           child: child!,
         );

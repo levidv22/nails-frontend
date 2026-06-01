@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:nailuxe/core/constants/api_constants.dart';
 import 'package:nailuxe/data/models/servi_model.dart';
 import 'package:nailuxe/data/services/servi_service.dart';
 import 'package:nailuxe/routing/app_router.dart';
@@ -13,9 +13,9 @@ class ServicesListPage extends StatefulWidget {
 
 class _ServicesListPageState extends State<ServicesListPage> {
   final ServiService _serviService = ServiService();
+  final String baseUrl = ApiConstants.baseUrl;
 
   bool isLoading = true;
-
   List<ServiModel> services = [];
 
   @override
@@ -31,15 +31,20 @@ class _ServicesListPageState extends State<ServicesListPage> {
 
     try {
       final response = await _serviService.getActiveServices();
-
       setState(() {
         services = response;
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.redAccent,
-          content: Text(e.toString()),
+          backgroundColor: const Color(0xFFFF4B72),
+          content: Text(
+            e.toString(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       );
     }
@@ -52,253 +57,240 @@ class _ServicesListPageState extends State<ServicesListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0C29),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F0C29), Color(0xFF302B63), Color(0xFF24243E)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      backgroundColor: const Color(
+        0xFFF9F6FF,
+      ), // Fondo sutil premium lila/blanco
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Color(0xFF1A1A1A),
+              size: 20,
+            ),
+            onPressed: () => Navigator.pop(context),
           ),
         ),
-
-        child: SafeArea(
-          child: Column(
-            children: [
-              // HEADER
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      borderRadius: BorderRadius.circular(50),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 15),
-
-                    const Expanded(
-                      child: Text(
-                        "Servicios Disponibles",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                child: isLoading
-                    ? const Center(
+        title: const Text(
+          "Servicios Disponibles",
+          style: TextStyle(
+            color: Color(0xFF1A1A1A),
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.5,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: isLoading
+                  ? const Center(
+                      child: SizedBox(
+                        width: 30,
+                        height: 30,
                         child: CircularProgressIndicator(
-                          color: Color(0xFFE0C3FC),
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Color(0xFFFF2A6D),
+                          ),
                         ),
-                      )
-                    : services.isEmpty
-                    ? _emptyView()
-                    : RefreshIndicator(
-                        color: const Color(0xFFE0C3FC),
-                        backgroundColor: const Color(0xFF24243E),
-                        onRefresh: loadServices,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          itemCount: services.length,
-                          itemBuilder: (context, index) {
-                            final service = services[index];
+                      ),
+                    )
+                  : services.isEmpty
+                  ? _emptyView()
+                  : RefreshIndicator(
+                      color: const Color(0xFFFF2A6D),
+                      backgroundColor: Colors.white,
+                      onRefresh: loadServices,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        itemCount: services.length,
+                        physics: const BouncingScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final service = services[index];
 
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.07),
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: Colors.white12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.25),
-                                    blurRadius: 15,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 24),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: const Color(0xFFFFE5EC),
+                                width: 1.5,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // IMAGEN
-                                  ClipRRect(
-                                    borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(25),
-                                    ),
-                                    child:
-                                        service.image != null &&
-                                            service.image!.isNotEmpty
-                                        ? Image.network(
-                                            service.image!,
-                                            height: 220,
-                                            width: double.infinity,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) =>
-                                                _imagePlaceholder(),
-                                          )
-                                        : _imagePlaceholder(),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF1A1A1A,
+                                  ).withOpacity(0.04),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // SECCIÓN DE IMAGEN CON BORDE REDONDEADO SUPERIOR
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(22),
                                   ),
-
-                                  Padding(
-                                    padding: const EdgeInsets.all(18),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                service.name,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 22,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 14,
-                                                    vertical: 8,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                                color: const Color(0xFFE0C3FC),
-                                              ),
-                                              child: Text(
-                                                "S/ ${service.basePrice.toStringAsFixed(2)}",
-                                                style: const TextStyle(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        const SizedBox(height: 15),
-
-                                        Text(
-                                          service.description,
-                                          style: const TextStyle(
-                                            color: Colors.white70,
-                                            height: 1.5,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-
-                                        const SizedBox(height: 20),
-
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 14,
-                                                    vertical: 10,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                                color: Colors.white.withOpacity(
-                                                  0.08,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Icon(
-                                                    Icons.timer,
-                                                    color: Color(0xFFE0C3FC),
-                                                    size: 18,
-                                                  ),
-
-                                                  const SizedBox(width: 8),
-
-                                                  Text(
-                                                    "${service.durationMinutes} min",
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-
-                                            const Spacer(),
-
-                                            ElevatedButton.icon(
-                                              onPressed: () {
-                                                Navigator.pushNamed(
-                                                  context,
-                                                  AppRouter.availability,
-                                                );
-                                              },
-
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: const Color(
-                                                  0xFFE0C3FC,
-                                                ),
-                                                elevation: 8,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(16),
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 18,
-                                                      vertical: 14,
-                                                    ),
-                                              ),
-
-                                              icon: const Icon(
-                                                Icons.calendar_month,
-                                                color: Colors.black,
-                                              ),
-
-                                              label: const Text(
-                                                "Ver Disponibilidad",
-                                                style: TextStyle(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        const SizedBox(height: 10),
-
-                                        SizedBox(
+                                  child:
+                                      service.image != null &&
+                                          service.image!.isNotEmpty
+                                      ? Image.network(
+                                          service.image!.startsWith('http')
+                                              ? service.image!
+                                              : "${ApiConstants.baseUrl}/${service.image}",
+                                          height: 200,
                                           width: double.infinity,
-                                          height: 55,
-                                          child: ElevatedButton(
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              _imagePlaceholder(),
+                                        )
+                                      : _imagePlaceholder(),
+                                ),
+
+                                // CONTENIDO DE LA TARJETA
+                                Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              service.name,
+                                              style: const TextStyle(
+                                                color: Color(0xFF1A1A1A),
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          // Contenedor del precio con el gradiente característico
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 8,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  Color(0xFFFF4B72),
+                                                  Color(0xFFB983FF),
+                                                ],
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              "S/ ${service.basePrice.toStringAsFixed(2)}",
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        service.description,
+                                        style: TextStyle(
+                                          color: const Color(
+                                            0xFF1A1A1A,
+                                          ).withOpacity(0.6),
+                                          height: 1.4,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+
+                                      // FILA DE ACCIONES
+                                      Row(
+                                        children: [
+                                          // Indicador de duración
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              color: const Color(
+                                                0xFFFFE5EC,
+                                              ).withOpacity(0.5),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.timer_outlined,
+                                                  color: Color(0xFFFF4B72),
+                                                  size: 18,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  "${service.durationMinutes} min",
+                                                  style: const TextStyle(
+                                                    color: Color(0xFFFF4B72),
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          // Botón Ver Disponibilidad
+                                          IconButton(
+                                            onPressed: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                AppRouter.availability,
+                                              );
+                                            },
+                                            icon: const Icon(
+                                              Icons.calendar_today_rounded,
+                                              size: 20,
+                                            ),
+                                            color: const Color(
+                                              0xFF1A1A1A,
+                                            ).withOpacity(0.6),
+                                            tooltip: "Ver Disponibilidad",
+                                            style: IconButton.styleFrom(
+                                              backgroundColor: const Color(
+                                                0xFFF0E6FF,
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                              ),
+                                              padding: const EdgeInsets.all(12),
+                                            ),
+                                          ),
+                                          const Spacer(),
+                                          // Botón principal de reserva (CTA)
+                                          ElevatedButton(
                                             onPressed: () {
                                               Navigator.pushNamed(
                                                 context,
@@ -312,38 +304,43 @@ class _ServicesListPageState extends State<ServicesListPage> {
                                                 },
                                               );
                                             },
-
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.white,
-                                              elevation: 10,
+                                              backgroundColor: const Color(
+                                                0xFFFF2A6D,
+                                              ),
+                                              foregroundColor: Colors.white,
+                                              elevation: 0,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 18,
+                                                    vertical: 14,
+                                                  ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(18),
+                                                    BorderRadius.circular(14),
                                               ),
                                             ),
-
                                             child: const Text(
-                                              "Reservar Servicio",
+                                              "Reservar",
                                               style: TextStyle(
-                                                color: Colors.black,
                                                 fontWeight: FontWeight.bold,
-                                                fontSize: 16,
+                                                fontSize: 14,
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-              ),
-            ],
-          ),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -351,15 +348,17 @@ class _ServicesListPageState extends State<ServicesListPage> {
 
   Widget _imagePlaceholder() {
     return Container(
-      height: 220,
+      height: 200,
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFE0C3FC), Color(0xFF8EC5FC)],
+          colors: [Color(0xFFFF4B72), Color(0xFFB983FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
       ),
       child: const Center(
-        child: Icon(Icons.spa, color: Colors.white, size: 70),
+        child: Icon(Icons.spa_rounded, color: Colors.white, size: 60),
       ),
     );
   }
@@ -371,29 +370,36 @@ class _ServicesListPageState extends State<ServicesListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.design_services,
-              size: 90,
-              color: Colors.white.withOpacity(0.7),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFFF4B72).withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.design_services_rounded,
+                size: 70,
+                color: Color(0xFFFF4B72),
+              ),
             ),
-
-            const SizedBox(height: 20),
-
+            const SizedBox(height: 24),
             const Text(
               "No existen servicios activos",
               style: TextStyle(
-                color: Colors.white,
+                color: Color(0xFF1A1A1A),
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 10),
-
-            const Text(
-              "Los servicios registrados por el administrador aparecerán aquí.",
+            Text(
+              "Los servicios registrados por el administrador aparecerán aquí pronto.",
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 15),
+              style: TextStyle(
+                color: const Color(0xFF1A1A1A).withOpacity(0.5),
+                fontSize: 14,
+                height: 1.4,
+              ),
             ),
           ],
         ),

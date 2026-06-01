@@ -117,15 +117,9 @@ class _HomePageState extends State<HomePage>
         AppRouter.weeklySchedules,
         isCTA: false,
       ),
-      _MenuItem(
-        "Excepciones",
-        Icons.block,
-        AppRouter.scheduleExceptions,
-        isCTA: false,
-      ),
       _MenuItem("Dashboard", Icons.dashboard, AppRouter.dashboard, isCTA: true),
       _MenuItem("Reseñas", Icons.star, AppRouter.reviews, isCTA: false),
-      _MenuItem("Usuarios", Icons.people, AppRouter.profile, isCTA: false),
+      _MenuItem("Perfil", Icons.people, AppRouter.profile, isCTA: false),
     ];
 
     final menu = isAdmin ? adminMenu : clientMenu;

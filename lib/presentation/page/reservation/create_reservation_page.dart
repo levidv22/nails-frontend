@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:nailuxe/data/models/reservation_location_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:nailuxe/data/models/reservation_model.dart';
 import 'package:nailuxe/data/models/servi_model.dart';
@@ -40,9 +41,7 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
   @override
   void initState() {
     super.initState();
-
     selectedService = widget.selectedService;
-
     loadServices();
   }
 
@@ -106,6 +105,19 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
       initialDate: selectedDate,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFFFF4B72),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF1A1A1A),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
@@ -128,72 +140,149 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
   }
 
   Future<void> openClientMapPicker() async {
-    final Uri mapsUrl = Uri.parse("https://www.google.com/maps");
-
-    final opened = await launchUrl(
-      mapsUrl,
-      mode: LaunchMode.externalApplication,
-    );
-
-    if (!opened) {
-      showError("No se pudo abrir Google Maps");
-      return;
-    }
-
-    if (!mounted) return;
+    final controller = TextEditingController();
 
     await showDialog(
       context: context,
-      builder: (_) {
-        final controller = TextEditingController();
-
+      barrierDismissible: false,
+      builder: (dialogContext) {
         return AlertDialog(
-          title: const Text("Pegar ubicación"),
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text(
+            "Pasos para tu ubicación",
+            style: TextStyle(
+              color: Color(0xFF1A1A1A),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                "1. Abra Google Maps\n"
-                "2. Mantenga presionado el punto exacto\n"
-                "3. Pulse Compartir\n"
-                "4. Copie el enlace\n"
-                "5. Péguelo aquí",
+                "1. Toca el botón de abajo para ir a Maps.\n"
+                "2. Mantén presionado el punto de tu casa hasta que aparezca un marcador rojo.\n"
+                "3. Copia los números de las coordenadas que aparecen en la barra de búsqueda superior (Ej: -6.529, -76.344).\n"
+                "4. Regresa a esta pantalla y pégalos aquí.",
+                style: TextStyle(
+                  height: 1.5,
+                  color: Color(0xFF555555),
+                  fontSize: 13,
+                ),
               ),
-
               const SizedBox(height: 20),
-
+              Center(
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final Uri mapsUrl = Uri.parse("https://maps.google.com");
+                    if (!await launchUrl(
+                      mapsUrl,
+                      mode: LaunchMode.externalApplication,
+                    )) {
+                      showError("No se pudo abrir Google Maps");
+                    }
+                  },
+                  icon: const Icon(Icons.map_outlined, color: Colors.white),
+                  label: const Text(
+                    "1. Abrir Google Maps",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFB983FF),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                "Pegar coordenadas aquí:",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1A1A),
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextField(
                 controller: controller,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: "https://maps.app.goo.gl/...",
+                maxLines: 1,
+                style: const TextStyle(color: Color(0xFF1A1A1A)),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: const Color(0xFFF9F6FF),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFFFE5EC)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFFF4B72)),
+                  ),
+                  hintText: "-6.529878, -76.344372",
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  prefixIcon: const Icon(
+                    Icons.pin_drop,
+                    color: Color(0xFFFF4B72),
+                  ),
                 ),
               ),
             ],
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text("Cancelar"),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                "Cancelar",
+                style: TextStyle(
+                  color: Color(0xFF666666),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
-                if (controller.text.trim().isEmpty) {
+                final text = controller.text.trim();
+                if (text.isEmpty) {
+                  showError(
+                    "Por favor, pega las coordenadas antes de guardar.",
+                  );
                   return;
                 }
 
                 setState(() {
-                  clientMapsLink = controller.text.trim();
-
+                  clientMapsLink = text;
                   clientCoordinates = "Ubicación enviada correctamente";
                 });
 
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               },
-              child: const Text("Guardar"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF2A6D),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                "2. Guardar",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -236,21 +325,13 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
 
       final reservation = ReservationModel(
         reservationDate: DateFormat("yyyy-MM-dd").format(selectedDate),
-
         startTime: selectedSlot!,
-
         endTime: DateFormat("HH:mm").format(end),
-
         status: "PENDING",
-
         serviceMode: selectedMode,
-
         basePrice: selectedService!.basePrice,
-
         discountAmount: 0,
-
         finalPrice: selectedService!.basePrice,
-
         client: UserModel(
           id: userId,
           fullName: "",
@@ -258,18 +339,24 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
           email: "",
           role: "CLIENT",
         ),
-
         servi: selectedService,
       );
 
-      await _reservationService.createReservation(reservation);
+      final ReservationLocationModel? location =
+          selectedMode == "AT_HOME_CLIENT" ? _parseClientLocation() : null;
+
+      await _reservationService.createReservation(reservation, location);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.green,
-          content: Text("Reserva creada correctamente"),
+          content: Text(
+            "Reserva creada correctamente",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          behavior: SnackBarBehavior.floating,
         ),
       );
 
@@ -285,7 +372,17 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
 
   void showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(backgroundColor: Colors.red, content: Text(message)),
+      SnackBar(
+        backgroundColor: const Color(0xFFFF4B72),
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -294,39 +391,97 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
     final formattedDate = DateFormat("dd/MM/yyyy").format(selectedDate);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF9F6FF),
       appBar: AppBar(
-        title: const Text("Crear Reserva"),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Color(0xFF1A1A1A),
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          "Crear Reserva",
+          style: TextStyle(
+            color: Color(0xFF1A1A1A),
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+          ),
+        ),
+        centerTitle: false,
         actions: [
           IconButton(
             onPressed: () {
               Navigator.pushNamed(context, AppRouter.myReservations);
             },
-            icon: const Icon(Icons.list_alt),
+            icon: const Icon(
+              Icons.list_alt_rounded,
+              color: Color(0xFFFF4B72),
+              size: 26,
+            ),
+            tooltip: "Ver Historial",
           ),
+          const SizedBox(width: 10),
         ],
       ),
-
       body: loadingServices
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: SizedBox(
+                width: 30,
+                height: 30,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF2A6D)),
+                ),
+              ),
+            )
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Servicio",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-
+                  _buildSectionTitle("Servicio requerido"),
                   const SizedBox(height: 12),
 
+                  // Dropdown estilizado
                   DropdownButtonFormField<ServiModel>(
                     initialValue: selectedService,
-
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFFFF4B72),
                     ),
-
+                    dropdownColor: Colors.white,
+                    style: const TextStyle(
+                      color: Color(0xFF1A1A1A),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 16,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFFFE5EC),
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFFFF4B72),
+                          width: 1.8,
+                        ),
+                      ),
+                    ),
                     items: services.map((service) {
                       return DropdownMenuItem(
                         value: service,
@@ -335,289 +490,430 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
                         ),
                       );
                     }).toList(),
-
                     onChanged: (value) async {
                       setState(() {
                         selectedService = value;
                       });
-
                       await loadSlots();
                     },
                   ),
 
-                  const SizedBox(height: 20),
-                  if (selectedService != null)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              selectedService!.name,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            const SizedBox(height: 10),
-
-                            Text(selectedService!.description),
-
-                            const SizedBox(height: 10),
-
-                            Text(
-                              "Duración: ${selectedService!.durationMinutes} min",
-                            ),
-
-                            Text("Precio: S/. ${selectedService!.basePrice}"),
-                          ],
+                  if (selectedService != null) ...[
+                    const SizedBox(height: 14),
+                    // Card Detalle del Servicio
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFFFE5EC),
+                          width: 1,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1A1A1A).withOpacity(0.02),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                selectedService!.name,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1A1A1A),
+                                ),
+                              ),
+                              Text(
+                                "S/. ${selectedService!.basePrice}",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFFF4B72),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            selectedService!.description,
+                            style: TextStyle(
+                              color: const Color(0xFF1A1A1A).withOpacity(0.5),
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.timer_outlined,
+                                size: 16,
+                                color: Color(0xFFB983FF),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                "Duración estimada: ${selectedService!.durationMinutes} min",
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFB983FF),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
+                  ],
 
-                  const SizedBox(height: 25),
-                  const Text(
-                    "Fecha",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-
+                  const SizedBox(height: 28),
+                  _buildSectionTitle("Fecha de la Reserva"),
                   const SizedBox(height: 12),
 
+                  // Selector de fecha
                   InkWell(
                     onTap: pickDate,
+                    borderRadius: BorderRadius.circular(16),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        border: Border.all(),
-                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFFFFE5EC),
+                          width: 1.5,
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_month),
-
-                          const SizedBox(width: 10),
-
-                          Text(formattedDate),
+                          const Icon(
+                            Icons.calendar_month_rounded,
+                            color: Color(0xFFFF4B72),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            formattedDate,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1A1A1A),
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.edit_calendar_rounded,
+                            color: Colors.grey,
+                            size: 20,
+                          ),
                         ],
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 25),
-                  const Text(
-                    "Modo del Servicio",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+                  const SizedBox(height: 28),
+                  _buildSectionTitle("Modo del Servicio"),
+                  const SizedBox(height: 12),
 
-                  const SizedBox(height: 10),
-
-                  RadioListTile(
-                    value: "AT_HOME_ADMIN",
-                    groupValue: selectedMode,
-                    title: const Text("Atención en local"),
-                    subtitle: const Text("El cliente se dirige al local"),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedMode = value.toString();
-                      });
-                    },
-                  ),
-
-                  RadioListTile(
-                    value: "AT_HOME_CLIENT",
-                    groupValue: selectedMode,
-                    title: const Text("Atención a domicilio"),
-                    subtitle: const Text("La especialista irá al domicilio"),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedMode = value.toString();
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 20),
-                  if (selectedMode == "AT_HOME_ADMIN")
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // Radio modificado a caja de selección elegante
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: const Color(0xFFFFE5EC),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
                       children: [
-                        const Text(
-                          "Ubicación del Local",
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        GestureDetector(
-                          onTap: openAdminMap,
-                          child: Container(
-                            width: double.infinity,
-                            height: 220,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-
-                              image: DecorationImage(
-                                image: NetworkImage(
-                                  "https://maps.googleapis.com/maps/api/staticmap?center=$adminLat,$adminLng&zoom=16&size=600x400&markers=color:red%7C$adminLat,$adminLng",
-                                ),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: Colors.black.withOpacity(0.25),
-                              ),
-
-                              child: const Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.location_on,
-                                      color: Colors.red,
-                                      size: 55,
-                                    ),
-
-                                    SizedBox(height: 8),
-
-                                    Text(
-                                      "Abrir ubicación en Google Maps",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                        RadioListTile(
+                          value: "AT_HOME_ADMIN",
+                          groupValue: selectedMode,
+                          activeColor: const Color(0xFFFF4B72),
+                          title: const Text(
+                            "Atención en local",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1A1A1A),
+                              fontSize: 15,
                             ),
                           ),
+                          subtitle: const Text(
+                            "El cliente se dirige al establecimiento de Nailuxe",
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              selectedMode = value.toString();
+                            });
+                          },
                         ),
-
-                        const SizedBox(height: 10),
-
-                        Text(
-                          adminAddress,
-                          style: const TextStyle(color: Colors.grey),
+                        const Divider(height: 1, color: Color(0xFFFFE5EC)),
+                        RadioListTile(
+                          value: "AT_HOME_CLIENT",
+                          groupValue: selectedMode,
+                          activeColor: const Color(0xFFFF4B72),
+                          title: const Text(
+                            "Atención a domicilio",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1A1A1A),
+                              fontSize: 15,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            "La especialista se movilizará hasta tu ubicación",
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              selectedMode = value.toString();
+                            });
+                          },
                         ),
                       ],
                     ),
-                  if (selectedMode == "AT_HOME_CLIENT")
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Ubicación del Cliente",
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // SECCIONES DE MAPA / UBICACIÓN
+                  if (selectedMode == "AT_HOME_ADMIN") ...[
+                    _buildSectionTitle("Ubicación del Local"),
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: openAdminMap,
+                      child: Container(
+                        width: double.infinity,
+                        height: 180,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                          image: DecorationImage(
+                            image: NetworkImage(
+                              "https://maps.googleapis.com/maps/api/staticmap?center=$adminLat,$adminLng&zoom=16&size=600x400&markers=color:red%7C$adminLat,$adminLng",
+                            ),
+                            fit: BoxFit.cover,
                           ),
                         ),
-
-                        const SizedBox(height: 12),
-
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(18),
+                        child: Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.black.withOpacity(0.3),
                           ),
-
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.map,
-                                size: 55,
-                                color: Colors.blue,
-                              ),
-
-                              const SizedBox(height: 10),
-
-                              const Text(
-                                "Seleccione la ubicación exacta de atención",
-                                textAlign: TextAlign.center,
-                              ),
-
-                              const SizedBox(height: 18),
-
-                              SizedBox(
-                                width: double.infinity,
-                                height: 52,
-                                child: ElevatedButton.icon(
-                                  onPressed: openClientMapPicker,
-                                  icon: const Icon(Icons.location_searching),
-                                  label: Text(
-                                    clientMapsLink == null
-                                        ? "Seleccionar Ubicación"
-                                        : "Cambiar Ubicación",
-                                  ),
+                          child: const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  color: Color(0xFFFF4B72),
+                                  size: 48,
                                 ),
-                              ),
-
-                              if (clientMapsLink != null) ...[
-                                const SizedBox(height: 15),
-
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-
-                                  child: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Colors.green,
-                                      ),
-
-                                      SizedBox(width: 10),
-
-                                      Expanded(
-                                        child: Text(
-                                          "Ubicación registrada correctamente",
-                                        ),
-                                      ),
-                                    ],
+                                SizedBox(height: 6),
+                                Text(
+                                  "Ver ubicación en Google Maps",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
                                   ),
                                 ),
                               ],
-                            ],
+                            ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.storefront_outlined,
+                            size: 16,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            adminAddress,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
 
-                  const SizedBox(height: 30),
+                  if (selectedMode == "AT_HOME_CLIENT") ...[
+                    _buildSectionTitle("Ubicación del Cliente"),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFFFE5EC),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.map_rounded,
+                            size: 45,
+                            color: Color(0xFFB983FF),
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            "Fija las coordenadas exactas de atención",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF1A1A1A),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton.icon(
+                              onPressed: openClientMapPicker,
+                              icon: Icon(
+                                Icons.location_searching_rounded,
+                                color: clientMapsLink == null
+                                    ? const Color(0xFFFF4B72)
+                                    : Colors.white,
+                                size: 18,
+                              ),
+                              label: Text(
+                                clientMapsLink == null
+                                    ? "Configurar Dirección"
+                                    : "Modificar Ubicación",
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: clientMapsLink == null
+                                    ? const Color(0xFFFFE5EC)
+                                    : const Color(0xFFB983FF),
+                                foregroundColor: clientMapsLink == null
+                                    ? const Color(0xFFFF4B72)
+                                    : Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (clientMapsLink != null) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE8F5E9),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Colors.green,
+                                    size: 18,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      "Coordenadas guardadas correctamente",
+                                      style: TextStyle(
+                                        color: Colors.green,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
 
-                  const Text(
-                    "Horarios Disponibles",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 28),
+                  _buildSectionTitle("Horarios Disponibles"),
+                  const SizedBox(height: 14),
 
                   if (loadingSlots)
-                    const Center(child: CircularProgressIndicator()),
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Color(0xFFFF2A6D),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
 
                   if (!loadingSlots && availableSlots.isEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFFFFE5EC),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Text(
-                        "No existen horarios disponibles para esta fecha.",
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: Color(0xFFFF4B72),
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              "No existen horarios disponibles para la fecha elegida.",
+                              style: TextStyle(
+                                color: Color(0xFFFF4B72),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
 
@@ -635,27 +931,47 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
                             });
                           },
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-
+                            duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
-                              vertical: 14,
+                              vertical: 12,
                             ),
-
                             decoration: BoxDecoration(
-                              color: selected ? Colors.black : Colors.white,
-
+                              color: selected
+                                  ? const Color(0xFFFF2A6D)
+                                  : Colors.white,
                               borderRadius: BorderRadius.circular(14),
-
-                              border: Border.all(),
+                              border: Border.all(
+                                color: selected
+                                    ? const Color(0xFFFF2A6D)
+                                    : const Color(0xFFFFE5EC),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                if (selected)
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFFFF2A6D,
+                                    ).withOpacity(0.2),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  )
+                                else
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.02),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                              ],
                             ),
-
                             child: Text(
                               slot,
                               style: TextStyle(
-                                color: selected ? Colors.white : Colors.black,
-
+                                color: selected
+                                    ? Colors.white
+                                    : const Color(0xFF1A1A1A),
                                 fontWeight: FontWeight.bold,
+                                fontSize: 14,
                               ),
                             ),
                           ),
@@ -663,48 +979,140 @@ class _CreateReservationPageState extends State<CreateReservationPage> {
                       }).toList(),
                     ),
 
-                  const SizedBox(height: 35),
+                  const SizedBox(height: 40),
+
+                  // ACCIÓN PRINCIPAL: Crear Reserva
                   SizedBox(
                     width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton.icon(
-                      onPressed: creatingReservation ? null : createReservation,
-
-                      icon: const Icon(Icons.check_circle),
-
-                      label: creatingReservation
-                          ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                    height: 56,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFFF4B72), Color(0xFFB983FF)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFFF4B72).withOpacity(0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton.icon(
+                        onPressed: creatingReservation
+                            ? null
+                            : createReservation,
+                        icon: creatingReservation
+                            ? const SizedBox.shrink()
+                            : const Icon(
+                                Icons.check_circle_outline_rounded,
                                 color: Colors.white,
                               ),
-                            )
-                          : const Text("Crear Reserva"),
+                        label: creatingReservation
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                "Confirmar Reserva",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 14),
 
+                  // ACCIÓN SECUNDARIA: Ver mis reservas
                   SizedBox(
                     width: double.infinity,
-                    height: 55,
+                    height: 54,
                     child: OutlinedButton.icon(
                       onPressed: () {
                         Navigator.pushNamed(context, AppRouter.myReservations);
                       },
-
-                      icon: const Icon(Icons.list_alt),
-
-                      label: const Text("Ver Mis Reservas"),
+                      icon: const Icon(
+                        Icons.list_alt_rounded,
+                        color: Color(0xFFFF4B72),
+                        size: 20,
+                      ),
+                      label: const Text(
+                        "Ver Mis Reservas",
+                        style: TextStyle(
+                          color: Color(0xFF1A1A1A),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: Color(0xFFFFE5EC),
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        backgroundColor: Colors.white,
+                      ),
                     ),
                   ),
-
                   const SizedBox(height: 30),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: Color(0xFF1A1A1A),
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.3,
+      ),
+    );
+  }
+
+  ReservationLocationModel? _parseClientLocation() {
+    if (clientMapsLink == null || clientMapsLink!.isEmpty) return null;
+
+    final RegExp regExp = RegExp(r'([+-]?\d+\.\d+)\s*,\s*([+-]?\d+\.\d+)');
+    final match = regExp.firstMatch(clientMapsLink!);
+
+    if (match != null && match.groupCount >= 2) {
+      final double latitude = double.parse(match.group(1)!);
+      final double longitude = double.parse(match.group(2)!);
+
+      return ReservationLocationModel(
+        latitude: latitude,
+        longitude: longitude,
+        address: "Ubicación por coordenadas",
+        referenceText: "Coordenadas del cliente: $latitude, $longitude",
+      );
+    }
+
+    throw Exception(
+      "Las coordenadas ingresadas no son válidas. Asegúrate de copiar el texto con formato numérico (ej: -6.123, -76.123).",
     );
   }
 }

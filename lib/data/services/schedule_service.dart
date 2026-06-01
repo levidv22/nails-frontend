@@ -16,6 +16,10 @@ class ScheduleService {
   ) async {
     final response = await _client.post(
       Uri.parse("$baseUrl/weekly"),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode(schedule.toJson()),
     );
 
@@ -33,6 +37,10 @@ class ScheduleService {
   ) async {
     final response = await _client.put(
       Uri.parse("$baseUrl/weekly/$id"),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode(schedule.toJson()),
     );
 
@@ -66,6 +74,18 @@ class ScheduleService {
     }
   }
 
+  Future<List<WeeklyScheduleModel>> getAllSchedules() async {
+    final response = await _client.get(Uri.parse("$baseUrl/weekly/all"));
+
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(response.body);
+
+      return data.map((e) => WeeklyScheduleModel.fromJson(e)).toList();
+    } else {
+      throw Exception("Error obteniendo todos los horarios: ${response.body}");
+    }
+  }
+
   // EXCEPTIONS
   // BLOCK exception
   Future<ScheduleExceptionModel> createBlockException(
@@ -73,6 +93,10 @@ class ScheduleService {
   ) async {
     final response = await _client.post(
       Uri.parse("$baseUrl/exceptions/block"),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode(exception.toJson()),
     );
 
@@ -89,6 +113,10 @@ class ScheduleService {
   ) async {
     final response = await _client.post(
       Uri.parse("$baseUrl/exceptions/available"),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode(exception.toJson()),
     );
 
@@ -106,5 +134,17 @@ class ScheduleService {
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception("Error eliminando excepción");
     }
+  }
+
+  Future<List<ScheduleExceptionModel>> getExceptions() async {
+    final response = await _client.get(Uri.parse("$baseUrl/exceptions"));
+
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(response.body);
+
+      return data.map((e) => ScheduleExceptionModel.fromJson(e)).toList();
+    }
+
+    throw Exception("Error obteniendo excepciones");
   }
 }

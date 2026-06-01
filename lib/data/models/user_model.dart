@@ -39,15 +39,22 @@ class UserModel {
     createdAt: json["createdAt"],
   );
 
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "fullName": fullName,
-    "phone": phone,
-    "email": email,
-    "password": password,
-    "profileImage": profileImage,
-    "role": role,
-    "active": active,
-    "createdAt": createdAt,
-  };
+  Map<String, dynamic> toJson() {
+    final data = <String, dynamic>{
+      "id": id,
+      "fullName": fullName,
+      "phone": phone,
+      "email": email,
+      "profileImage": profileImage,
+      "role": role,
+      "active": active,
+      "createdAt": createdAt,
+    };
+
+    if (password != null) {
+      data["password"] = password;
+    }
+
+    return data;
+  }
 }

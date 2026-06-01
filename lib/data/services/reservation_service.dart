@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:nailuxe/core/constants/api_constants.dart';
 import 'package:nailuxe/core/network/auth_interceptor.dart';
+import 'package:nailuxe/data/models/reservation_location_model.dart';
 import 'package:nailuxe/data/models/reservation_model.dart';
 import 'package:nailuxe/data/models/reservation_history_model.dart';
 
@@ -12,14 +13,34 @@ class ReservationService {
   // CREATE RESERVATION
   Future<ReservationModel> createReservation(
     ReservationModel reservation,
+    ReservationLocationModel? location,
   ) async {
+    final reservationWithLocation = ReservationModel(
+      id: reservation.id,
+      reservationDate: reservation.reservationDate,
+      startTime: reservation.startTime,
+      endTime: reservation.endTime,
+      status: reservation.status,
+      serviceMode: reservation.serviceMode,
+      basePrice: reservation.basePrice,
+      discountAmount: reservation.discountAmount,
+      finalPrice: reservation.finalPrice,
+      rejectionReason: reservation.rejectionReason,
+      cancellationReason: reservation.cancellationReason,
+      discountApplied: reservation.discountApplied,
+      createdAt: reservation.createdAt,
+      client: reservation.client,
+      servi: reservation.servi,
+      location: location,
+    );
+
     final response = await _client.post(
       Uri.parse(baseUrl),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      body: jsonEncode(reservation.toJson()),
+      body: jsonEncode(reservationWithLocation.toJson()),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
@@ -174,6 +195,30 @@ class ReservationService {
 
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception("Error eliminando imagen");
+    }
+  }
+
+  // GET RESERVATIONS BY STATUS (O todas si pasas 'ALL')
+  Future<List<ReservationModel>> getReservationsByStatus(String status) async {
+    final url = status == 'ALL' ? baseUrl : "$baseUrl/status/$status";
+    final response = await _client.get(Uri.parse(url));
+
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(response.body);
+      return data.map((e) => ReservationModel.fromJson(e)).toList();
+    } else {
+      throw Exception(
+        "Error obteniendo reservas con estado $status: ${response.body}",
+      );
+    }
+  }
+
+  // DELETE RESERVATION (ADMIN)
+  Future<void> deleteReservation(int id) async {
+    final response = await _client.delete(Uri.parse("$baseUrl/$id"));
+
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception("Error eliminando la reserva en el servidor");
     }
   }
 }

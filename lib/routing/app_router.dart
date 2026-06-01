@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:nailuxe/presentation/page/auth/login_page.dart';
 import 'package:nailuxe/presentation/page/auth/register_page.dart';
+import 'package:nailuxe/presentation/page/dashboard/dashboard_page.dart';
 import 'package:nailuxe/presentation/page/disponibility/availability_checker_page.dart';
 import 'package:nailuxe/presentation/page/general/home_page.dart';
 import 'package:nailuxe/presentation/page/general/splash_screen.dart';
+import 'package:nailuxe/presentation/page/profile/profile_page.dart';
+import 'package:nailuxe/presentation/page/reservation/admin_reservations_page.dart';
 import 'package:nailuxe/presentation/page/reservation/create_reservation_page.dart';
+import 'package:nailuxe/presentation/page/reservation/my_reservations_page.dart';
+import 'package:nailuxe/presentation/page/review/create_review_page.dart';
+import 'package:nailuxe/presentation/page/review/reviews_page.dart';
+import 'package:nailuxe/presentation/page/schedule/schedule_exceptions_page.dart';
+import 'package:nailuxe/presentation/page/schedule/weekly_schedule_page.dart';
+import 'package:nailuxe/presentation/page/service/admin_services_page.dart';
 import 'package:nailuxe/presentation/page/service/services_list_page.dart';
 
 class AppRouter {
@@ -44,6 +53,26 @@ class AppRouter {
         return MaterialPageRoute(builder: (_) => const ServicesListPage());
       case createReservation:
         return MaterialPageRoute(builder: (_) => const CreateReservationPage());
+      case myReservations:
+        return MaterialPageRoute(builder: (_) => const MyReservationsPage());
+      case profile:
+        return MaterialPageRoute(builder: (_) => const ProfilePage());
+      case reviews:
+        return MaterialPageRoute(builder: (_) => const ReviewsPage());
+      case createReview:
+        return MaterialPageRoute(builder: (_) => const CreateReviewPage());
+      case adminReservations:
+        return MaterialPageRoute(builder: (_) => const AdminReservationsPage());
+      case adminServices:
+        return MaterialPageRoute(builder: (_) => const AdminServicesPage());
+      case weeklySchedules:
+        return MaterialPageRoute(builder: (_) => const WeeklySchedulePage());
+      case scheduleExceptions:
+        return MaterialPageRoute(
+          builder: (_) => const ScheduleExceptionsPage(),
+        );
+      case dashboard:
+        return MaterialPageRoute(builder: (_) => const DashboardPage());
 
       default:
         return MaterialPageRoute(

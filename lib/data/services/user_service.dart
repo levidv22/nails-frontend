@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:http_parser/http_parser.dart';
 import 'package:http/http.dart' as http;
 import 'package:nailuxe/core/constants/api_constants.dart';
 import 'package:nailuxe/core/network/auth_interceptor.dart';
 import 'package:nailuxe/data/models/user_model.dart';
+import 'package:nailuxe/data/services/auth_service.dart';
 
 class UserService {
   final String baseUrl = ApiConstants.users;
@@ -47,22 +49,41 @@ class UserService {
       Uri.parse("$baseUrl/profile/$userId"),
     );
 
-    request.headers['Accept'] = 'application/json';
+    // OBTENER TOKEN
+    final token = await AuthService().getToken();
 
-    // JSON del usuario como string (porque backend usa @RequestPart("user"))
-    request.fields["user"] = jsonEncode(user.toJson());
+    // HEADERS
+    request.headers.addAll({
+      "Accept": "application/json",
+      "Authorization": "Bearer $token",
+    });
 
+    // JSON USER
+    request.files.add(
+      http.MultipartFile.fromString(
+        "user",
+        jsonEncode(user.toJson()),
+        contentType: MediaType("application", "json"),
+      ),
+    );
+
+    // IMAGE
     if (image != null) {
       request.files.add(await http.MultipartFile.fromPath("image", image.path));
     }
 
-    final response = await request.send();
-    final respStr = await response.stream.bytesToString();
+    // SEND
+    final streamedResponse = await request.send();
+
+    final response = await http.Response.fromStream(streamedResponse);
+
+    print("STATUS CODE: ${response.statusCode}");
+    print("BODY: ${response.body}");
 
     if (response.statusCode == 200) {
-      return UserModel.fromJson(jsonDecode(respStr));
+      return UserModel.fromJson(jsonDecode(response.body));
     } else {
-      throw Exception("Error actualizando perfil: $respStr");
+      throw Exception("Error actualizando perfil:\n${response.body}");
     }
   }
 }

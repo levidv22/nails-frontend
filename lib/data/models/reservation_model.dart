@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'reservation_location_model.dart';
 import 'servi_model.dart';
 import 'user_model.dart';
 
@@ -29,6 +29,7 @@ class ReservationModel {
 
   final UserModel? client;
   final ServiModel? servi;
+  final ReservationLocationModel? location;
 
   ReservationModel({
     this.id,
@@ -46,6 +47,7 @@ class ReservationModel {
     this.createdAt,
     this.client,
     this.servi,
+    this.location,
   });
 
   factory ReservationModel.fromJson(
@@ -66,6 +68,9 @@ class ReservationModel {
     createdAt: json["createdAt"],
     client: json["client"] != null ? UserModel.fromJson(json["client"]) : null,
     servi: json["servi"] != null ? ServiModel.fromJson(json["servi"]) : null,
+    location: json["location"] != null
+        ? ReservationLocationModel.fromJson(json["location"])
+        : null,
   );
 
   Map<String, dynamic> toJson() => {
@@ -84,5 +89,6 @@ class ReservationModel {
     "createdAt": createdAt,
     "client": client?.toJson(),
     "servi": servi?.toJson(),
+    "location": location?.toJson(),
   };
 }

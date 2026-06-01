@@ -1,5 +1,5 @@
 class ApiConstants {
-  static const String baseUrl = "http://172.31.65.1:7000/nails";
+  static const String baseUrl = "http://192.168.1.1:7000/nails";
 
   // AUTH
   static const String auth = "$baseUrl/api/auth";

@@ -2,61 +2,67 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:nailuxe/core/constants/api_constants.dart';
 import 'package:nailuxe/core/network/auth_interceptor.dart';
+import 'package:nailuxe/core/utils/dashboard_summary_model.dart';
+import 'package:nailuxe/core/utils/icome_model.dart';
+import 'package:nailuxe/core/utils/top_service_model.dart';
+import 'package:nailuxe/data/models/reservation_model.dart';
 
 class DashboardService {
   final http.Client _client = AuthInterceptor(http.Client());
 
-  /// RESUMEN GENERAL
-  Future<Map<String, dynamic>> getSummary() async {
+  Future<DashboardSummaryModel> getSummary() async {
     final response = await _client.get(
       Uri.parse("${ApiConstants.dashboard}/summary"),
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception("Error obteniendo summary: ${response.body}");
+      return DashboardSummaryModel.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
     }
+    throw Exception("Error summary: ${response.body}");
   }
 
-  /// RESERVAS DE HOY
-  Future<List<dynamic>> getTodayReservations() async {
+  Future<List<ReservationModel>> getTodayReservations() async {
     final response = await _client.get(
       Uri.parse("${ApiConstants.dashboard}/today-reservations"),
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body) as List<dynamic>;
-    } else {
-      throw Exception("Error obteniendo reservas de hoy: ${response.body}");
+      final List data = jsonDecode(response.body);
+
+      return data
+          .map((e) => ReservationModel.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
+    throw Exception("Error today reservations: ${response.body}");
   }
 
-  /// INGRESOS
-  Future<Map<String, dynamic>> getIncome() async {
+  Future<IncomeModel> getIncome() async {
     final response = await _client.get(
       Uri.parse("${ApiConstants.dashboard}/income"),
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    } else {
-      throw Exception("Error obteniendo income: ${response.body}");
+      return IncomeModel.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
     }
+    throw Exception("Error income: ${response.body}");
   }
 
-  /// TOP SERVICIOS
-  Future<List<Map<String, dynamic>>> getTopServices() async {
+  Future<List<TopServiceModel>> getTopServices() async {
     final response = await _client.get(
       Uri.parse("${ApiConstants.dashboard}/top-services"),
     );
 
     if (response.statusCode == 200) {
-      final List<dynamic> data = jsonDecode(response.body);
+      final List data = jsonDecode(response.body);
 
-      return data.map((e) => e as Map<String, dynamic>).toList();
-    } else {
-      throw Exception("Error obteniendo top services: ${response.body}");
+      return data
+          .map((e) => TopServiceModel.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
+    throw Exception("Error top services: ${response.body}");
   }
 }
